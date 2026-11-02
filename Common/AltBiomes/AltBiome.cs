@@ -329,6 +329,10 @@ namespace AltLibrary.Common.AltBiomes {
 		/// Set this field to the style of the block that should replace the flesh/lesion door if you are making an Evil alt.
 		/// </summary>
 		public int? FleshDoorTileStyle = null;
+		/// <summary>
+		/// The item ID of the biome's Decay Chamber/Flesh Cloning Vat equivalent
+		/// </summary>
+		public int? FleshCraftingStationItem = null;
 		#endregion
 		/// <summary>
 		/// In CelebrationMk10 worlds, sky islands may generate as the world's Hallow biome, with a corresponding water fountain.
@@ -698,6 +702,10 @@ namespace AltLibrary.Common.AltBiomes {
 			return true;
 		}
 		public virtual void ConvertMultitileTo(int i, int j, int width, int height, int newTile, AltBiome fromBiome) { }
+		/// <summary>
+		/// Add or Insert additional passes into <paramref name="passes"/> to add them around the original pass<br/>
+		/// Remove the original pass from <paramref name="passes"/> to skip it
+		/// </summary>
 		public virtual void ModifyGenPass(List<GenPass> passes, GenPass originalPass) { }
 		public static bool operator ==(AltBiome a, AltBiome b) {
 			if (a is null) return b is null;

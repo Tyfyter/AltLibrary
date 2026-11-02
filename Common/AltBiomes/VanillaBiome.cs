@@ -77,6 +77,7 @@ namespace AltLibrary.Common.AltBiomes {
 			FleshTableTileStyle = 2;
 			FleshChestTile = TileID.Containers2;
 			FleshChestTileStyle = 3;
+			FleshCraftingStationItem = ItemID.LesionStation;
 
 			MaterialContext.SetCombinationSword(ItemID.NightsEdge);
 			MaterialContext.SetEvilBar(ItemID.DemoniteBar);
@@ -132,6 +133,7 @@ namespace AltLibrary.Common.AltBiomes {
 			FleshTableTile = TileID.Tables2;
 			FleshTableTileStyle = 5;
 			FleshChestTileStyle = 43;
+			FleshCraftingStationItem = ItemID.FleshCloningVaat;
 
 			MaterialContext.SetEvilBar(ItemID.CrimtaneBar);
 			MaterialContext.SetEvilBossDrop(ItemID.TissueSample);

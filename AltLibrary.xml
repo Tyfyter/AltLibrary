@@ -329,6 +329,11 @@
             Set this field to the style of the block that should replace the flesh/lesion door if you are making an Evil alt.
             </summary>
         </member>
+        <member name="F:AltLibrary.Common.AltBiomes.AltBiome.FleshCraftingStationItem">
+            <summary>
+            The item ID of the biome's Decay Chamber/Flesh Cloning Vat equivalent
+            </summary>
+        </member>
         <member name="F:AltLibrary.Common.AltBiomes.AltBiome.FountainTile">
             <summary>
             In CelebrationMk10 worlds, sky islands may generate as the world's Hallow biome, with a corresponding water fountain.
@@ -390,6 +395,12 @@
             If you want custom action on click, then use this. Useful for "RandomX" options and custom tiers.
             <br/>By default: false.
             <br/>Set to true if you want to override default behavior.
+            </summary>
+        </member>
+        <member name="M:AltLibrary.Common.AltBiomes.AltBiome.ModifyGenPass(System.Collections.Generic.List{Terraria.WorldBuilding.GenPass},Terraria.WorldBuilding.GenPass)">
+            <summary>
+            Add or Insert additional passes into <paramref name="passes"/> to add them around the original pass<br/>
+            Remove the original pass from <paramref name="passes"/> to skip it
             </summary>
         </member>
         <member name="M:AltLibrary.Common.AltBiomes.AltMaterialContext.SetEvilOre(System.Int32)">

@@ -1,7 +1,5 @@
 ﻿using AltLibrary.Common.AltBiomes;
 using AltLibrary.Common.Hooks;
-using AltLibrary.Core;
-using Microsoft.Xna.Framework.Input;
 using PegasusLib;
 using System;
 using System.Collections;
@@ -9,11 +7,9 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
-using System.Security.Cryptography;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using static AltLibrary.Common.Systems.RecipeChanges;
 
 namespace AltLibrary.Common.Systems {
 	internal class RecipeChanges : ModSystem {
@@ -24,6 +20,24 @@ namespace AltLibrary.Common.Systems {
 			handledGroups.Add(group.RegisteredId);
 			foreach (int item in group.ValidItems) {
 				findGroup[item] = group;
+			}
+		}
+		public override void AddRecipes() {
+			List<int> craftingStations = [];
+			foreach (AltBiome biome in AltLibrary.GetAltBiomes(BiomeType.Evil)) {
+				if (biome.FleshCraftingStationItem is int craftingStation) craftingStations.Add(craftingStation);
+			}
+			for (int i = 0; i < craftingStations.Count; i++) {
+				for (int j = 0; j < craftingStations.Count; j++) {
+					if (craftingStations[i] == craftingStations[j]) continue;
+					if (craftingStations[i] < ItemID.Count && craftingStations[j] < ItemID.Count) continue;
+					Recipe.Create(craftingStations[i])
+					.AddIngredient(craftingStations[j])
+					.AddIngredient(ItemID.SoulofNight, 10)
+					.AddTile(TileID.WorkBenches)
+					.AddCondition(Condition.InGraveyard)
+					.Register();
+				}
 			}
 		}
 		public override void PostAddRecipes() {
