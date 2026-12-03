@@ -73,8 +73,7 @@ namespace AltLibrary.Common.AltOres {
 			_ = DisplayName;
 			_ = RecipeGroupDisplayName;
 		}
-		[Obsolete("Override SetStaticDefaults instead", true)]
-		public override void SetupContent() {
+		public sealed override void SetupContent() {
 			SetStaticDefaults();
 		}
 		public override void SetStaticDefaults() { }

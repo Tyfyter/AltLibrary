@@ -33,7 +33,7 @@ namespace AltLibrary.Common.AltBiomes {
 		[Obsolete("Use ConversionType instead")]
 		public int BiomeConversionType { get; protected set; } = -1;
 		/// <summary>
-		/// Override this to return true and <see cref="BiomeConversion"/> to return your conversion ID if you want to define your biome's conversion ID manually, such as if you 
+		/// Override this to return true and <see cref="ConversionType"/> to return your conversion ID if you want to define your biome's conversion ID manually
 		/// </summary>
 		protected virtual bool ManuallyDefinedConversionType => false;
 		public virtual bool NPCsHate => BiomeType == BiomeType.Evil;
@@ -164,7 +164,7 @@ namespace AltLibrary.Common.AltBiomes {
 		/// This should generally include the biomeGrass, biomeStone, etc blocks, but they can be omitted if you for some reason do not wish for those blocks to spread the biome.
 		/// </summary>
 		public virtual List<int> SpreadingTiles => spreadingTiles;
-		List<int> spreadingTiles = [];
+		readonly List<int> spreadingTiles = [];
 
 		/// <summary>
 		/// For Evil alts, this is the TileID of this biome's equivalent to Demon Altars.
@@ -177,7 +177,7 @@ namespace AltLibrary.Common.AltBiomes {
 		/// </summary>
 		public int? BossBulb = null;
 
-		public virtual List<int> HardmodeWalls => new();
+		public virtual List<int> HardmodeWalls => field ??= [];
 		#endregion
 
 		#region Blood Moon
@@ -221,7 +221,7 @@ namespace AltLibrary.Common.AltBiomes {
 		/// The first value is the pure tile, the second value is its infected counterpart.
 		/// </summary>
 		public virtual Dictionary<int, int> GERunnerConversion => _geRunnerConversion;
-		Dictionary<int, int> _geRunnerConversion = [];
+		readonly Dictionary<int, int> _geRunnerConversion = [];
 
 		/// <summary>
 		/// For Evil Alts. The ItemID of the seeds that Eye of Cthulhu will drop in worlds with this biome.
