@@ -240,6 +240,7 @@ namespace AltLibrary.Common.Systems {
 				["Ore"] = unloadedOre.ore
 			})).ToList());
 			tag.Add("AltLibrary:HardmodeOreIndex", hmOreIndex);
+
 		}
 		public override void SaveWorldHeader(TagCompound tag) {
 #pragma warning disable CS0612 // Type or member is obsolete
@@ -256,6 +257,7 @@ namespace AltLibrary.Common.Systems {
 				["Slot"] = unloadedBiome.slot,
 				["Biome"] = unloadedBiome.Biome
 			})).ToList());
+			Mod.Logger.Info($"Saved as {tag}");
 		}
 		public override void LoadWorldData(TagCompound tag) {
 			biomes = UnsetBiomes;
@@ -273,14 +275,17 @@ namespace AltLibrary.Common.Systems {
 					if (TryFind(slot, out BiomeSlot biomeSlot)) {
 						if (biomeSlot.OldBiomeType) continue;
 						if (!TryFind(biome, out biomes[biomeSlot.Type])) {
+							Mod.Logger.Info($"Failed to load unloaded {slot} biome \"{biome}\"");
 							biomes[biomeSlot.Type] = new UnloadedNewAltBiome(biomeSlot, biome);
 						}
 					} else {
+						Mod.Logger.Info($"Failed to load unloaded {slot} biome \"{biome}\", slot unloaded");
 						unloadedBiomes.Add((slot, biome));
 					}
 				}
 			}
 			RewriterSystem.ValidateBiomeSelections();
+			Mod.Logger.Info($"Loaded biomes [{string.Join<AltBiome>(", ", biomes)}]");
 			ores = new AltOre[OreSlotLoader.OreSlotCount];
 			unloadedOres = [];
 			if (tag.TryGet("AltLibrary:Ores", out List<TagCompound> selectedOres)) {
@@ -288,9 +293,11 @@ namespace AltLibrary.Common.Systems {
 					if (!selectedOres[i].TryGet("Slot", out string slot) || !selectedOres[i].TryGet("Ore", out string ore)) continue;
 					if (TryFind(slot, out OreSlot oreSlot)) {
 						if (!TryFind(ore, out ores[oreSlot.Type])) {
+							Mod.Logger.Info($"Failed to load unloaded {slot} ore \"{ore}\"");
 							ores[oreSlot.Type] = new UnloadedOre(oreSlot, ore);
 						}
 					} else {
+						Mod.Logger.Info($"Failed to load unloaded {slot} ore \"{ore}\", slot unloaded");
 						unloadedOres.Add((slot, ore));
 					}
 				}
@@ -316,6 +323,7 @@ namespace AltLibrary.Common.Systems {
 					ores[i] ??= slot.FallbackOre;
 				}
 			}
+			Mod.Logger.Info($"Loaded ores [{string.Join<AltOre>(", ", ores)}]");
 			hmOreIndex = tag.GetInt("AltLibrary:HardmodeOreIndex");
 			DrunkEvil = null;
 
