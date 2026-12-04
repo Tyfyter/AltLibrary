@@ -57,14 +57,14 @@ namespace AltLibrary.Common.Hooks {
 				if (percent <= 0) continue;
 				AltBiome biome = AltLibrary.GetAltBiome(i);
 				if (biome is not null) {
-					switch (biome.BiomeType) {
-						case BiomeType.Evil:
+					switch (biome.BiomeSlot) {
+						case EvilBiomeSlot:
 						evils.Add((biome, percent));
 						tEvil += percent;
 						if (Maximize(ref highestEvilP, percent)) highestEvil = biome;
 						worldIsEntirelyPure = false;
 						break;
-						case BiomeType.Hallow:
+						case HallowBiomeSlot:
 						hallows.Add((biome, percent));
 						tGood += percent;
 						if (Maximize(ref highestGoodP, percent)) highestGood = biome;

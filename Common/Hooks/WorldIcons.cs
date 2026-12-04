@@ -151,7 +151,7 @@ namespace AltLibrary.Common.Hooks {
 				return ourData.DrunkWorld && tempDict.ContainsKey(path2) && tempDict[path2].drunkEvil == "Terraria/Crimson";
 			});
 			foreach (AltBiome biome in AltLibrary.Biomes) {
-				if (biome.BiomeType == BiomeType.Evil) {
+				if (biome.BiomeSlot is EvilBiomeSlot) {
 					assets.Add(biome.FullName, (ourData) => {
 						return ourData.DrunkWorld && tempDict.ContainsKey(path2) && tempDict[path2].drunkEvil == biome.FullName;
 					});
@@ -161,19 +161,19 @@ namespace AltLibrary.Common.Hooks {
 				return ourData.DrunkWorld && ourData.IsHardMode && tempDict.ContainsKey(path2) && tempDict[path2].worldHallow == "";
 			});
 			foreach (AltBiome biomes in AltLibrary.Biomes) {
-				if (!biomes.FullName.StartsWith("Terraria/") && biomes.BiomeType != BiomeType.Evil) {
+				if (biomes.BiomeSlot is not EvilBiomeSlot && !biomes.FullName.StartsWith("Terraria/")) {
 					AltBiome biome = ModContent.Find<AltBiome>(biomes.FullName);
-					if (biome is not null && tempDict.ContainsKey(path2)) {
+					if (biome is not null && tempDict.TryGetValue(path2, out AltLibraryConfig.WorldDataValues value)) {
 						assets.Add(biome.FullName, new Func<WorldFileData, bool>((ourData) => {
-							string equals = biome.BiomeType switch {
-								BiomeType.Hallow => tempDict[path2].worldHallow,
-								BiomeType.Jungle => tempDict[path2].worldJungle,
-								BiomeType.Hell => tempDict[path2].worldHell,
+							string equals = biome.BiomeSlot switch {
+								HallowBiomeSlot => value.worldHallow,
+								JungleBiomeSlot => value.worldJungle,
+								HellBiomeSlot => value.worldHell,
 								_ => "",
 							};
 							bool bl = ourData.DrunkWorld && equals == biome.FullName;
-							if (biome.BiomeType == BiomeType.Hallow) bl &= ourData.IsHardMode;
-							if (biome.BiomeType == BiomeType.Hell) bl &= false;
+							if (biome.BiomeSlot is HallowBiomeSlot) bl &= ourData.IsHardMode;
+							if (biome.BiomeSlot is HellBiomeSlot) bl &= false;
 							return bl;
 						}));
 					}
@@ -317,16 +317,16 @@ namespace AltLibrary.Common.Hooks {
 				if (!biome.FullName.StartsWith("Terraria/")) {
 					if (biome is not null && tempDict.TryGetValue(path2, out AltLibraryConfig.WorldDataValues value)) {
 						assets.Add(biome.FullName, new Func<WorldFileData, bool>((ourData) => {
-							string equals = biome.BiomeType switch {
-								BiomeType.Hallow => value.worldHallow,
-								BiomeType.Hell => value.worldHell,
-								BiomeType.Jungle => value.worldJungle,
-								BiomeType.Evil => value.worldEvil,
+							string equals = biome.BiomeSlot switch {
+								HallowBiomeSlot => value.worldHallow,
+								HellBiomeSlot => value.worldHell,
+								JungleBiomeSlot => value.worldJungle,
+								EvilBiomeSlot => value.worldEvil,
 								_ => "",
 							};
 							bool bl = equals == biome.FullName;
-							if (biome.BiomeType == BiomeType.Hallow) bl &= ourData.IsHardMode;
-							if (biome.BiomeType == BiomeType.Hell) bl &= false;
+							if (biome.BiomeSlot is HallowBiomeSlot) bl &= ourData.IsHardMode;
+							if (biome.BiomeSlot is HellBiomeSlot) bl &= false;
 							return bl;
 						}));
 					}

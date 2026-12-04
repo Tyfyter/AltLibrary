@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace AltLibrary.Common {
-	public class MultiList<T> : ICollection<T>, ICollection<List<T>> {
+	public class MultiList<T> : ICollection<T>, ICollection<List<T>>, IEnumerable<T> {
 		readonly List<List<T>> backingList = [];
 		public T this[int index] {
 			get {

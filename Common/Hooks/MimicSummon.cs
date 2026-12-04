@@ -18,8 +18,8 @@ namespace AltLibrary.Common.Hooks {
 
 		public static void SetupContent() { }
 		private static Func<bool> Condition(AltBiome biome) {
-			if (biome.BiomeType == BiomeType.Evil) return () => WorldBiomeManager.GetWorldEvil(true, true) == biome;
-			return () => WorldBiomeManager.GetWorldHallow(true) == biome;
+			if (biome.BiomeSlot is EvilBiomeSlot) return () => WorldBiomeManager.GetWorldEvil(true, true) == biome;
+			return () => WorldBiomeManager.GetAltBiome(biome.BiomeSlot) == biome;
 		}
 
 		public static void Unload() {
@@ -28,19 +28,10 @@ namespace AltLibrary.Common.Hooks {
 
 		private static bool NPC_BigMimicSummonCheck(On_NPC.orig_BigMimicSummonCheck orig, int x, int y, Player user) {
 			if (Mimics is null) {
-				Mimics = new() {
-					[ItemID.NightKey] = [
-						(() => WorldBiomeManager.IsCorruption, NPCID.BigMimicCorruption),
-						(() => WorldBiomeManager.IsCrimson, NPCID.BigMimicCrimson)
-					],
-					[ItemID.LightKey] = [
-						(() => WorldBiomeManager.WorldHallowName == "", NPCID.BigMimicHallow)
-					]
-				};
+				Mimics = [];
 				foreach (AltBiome biome in AltLibrary.Biomes) {
-					if (biome.BiomeType <= BiomeType.Hallow && biome.MimicType.HasValue) {
-						bool isEvil = biome.BiomeType == BiomeType.Evil;
-						int keyType = biome.MimicKeyType ?? (isEvil ? ItemID.NightKey : ItemID.LightKey);
+					if (biome.MimicType.HasValue) {
+						int keyType = biome.MimicKeyType ?? biome.BiomeSlot.MimicSpawnKey;
 						if (!Mimics.TryGetValue(keyType, out List<(Func<bool> condition, int npcID)> keyMimics)) Mimics.TryAdd(keyType, keyMimics ??= []);
 						keyMimics.Add((Condition(biome), biome.MimicType.Value));
 					}

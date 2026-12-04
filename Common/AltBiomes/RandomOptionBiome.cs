@@ -8,16 +8,17 @@ namespace AltLibrary.Common.AltBiomes {
 		public override string Name => name;
 		public override Color NameColor => Color.White;
 		private readonly string name;
-		public override LocalizedText DisplayName => Language.GetOrRegister($"Mods.AltLibrary.AltBiomes.RandomOptionBiome.DisplayName").WithFormatArgs(Language.GetOrRegister($"Mods.AltLibrary.AltBiomeName.{BiomeType}"));
-		public override LocalizedText Description => Language.GetOrRegister($"Mods.AltLibrary.AltBiomes.RandomOptionBiome.Description").WithFormatArgs(Language.GetOrRegister($"Mods.AltLibrary.AltBiomeName.{BiomeType}"));
-		public RandomOptionBiome(string name, BiomeType biomeType) : base() {
+		public override BiomeSlot BiomeSlot => _biomeSlot;
+		readonly BiomeSlot _biomeSlot;
+		public override LocalizedText DisplayName => Language.GetOrRegister($"Mods.AltLibrary.AltBiomes.RandomOptionBiome.DisplayName").WithFormatArgs(_biomeSlot.DisplayName);
+		public override LocalizedText Description => Language.GetOrRegister($"Mods.AltLibrary.AltBiomes.RandomOptionBiome.Description").WithFormatArgs(_biomeSlot.DisplayName);
+		public RandomOptionBiome(string name, BiomeSlot biomeSlot) : base() {
 			ALReflection.ModType_Mod.SetValue(this, AltLibrary.Instance);
 			this.name = name;
-			BiomeType = biomeType;
+			_biomeSlot = biomeSlot;
 		}
-
 		public override string IconSmall => "Terraria/Images/UI/WorldCreation/IconEvilRandom";
-
 		public override bool IsLoadingEnabled(Mod mod) => false;
+		public override string ToString() => $"Random {BiomeSlot}";
 	}
 }

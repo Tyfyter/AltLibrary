@@ -38,7 +38,7 @@ namespace AltLibrary.Common {
 		public static List<OreDropdown> oreButtons;
 
 		public static HashSet<AltBiome> extraBiomes = [];
-		public static(BiomeType type, AltBiome[] biomes)[] selectableBiomes;
+		public static(BiomeSlot type, AltBiome[] biomes)[] selectableBiomes;
 		public static(OreSlot slot, AltOre[] ores)[] selectableOres;
 		internal static void Init() {
 			On_UIWorldCreation.SetupGamepadPoints += On_UIWorldCreation_SetupGamepadPoints;
@@ -50,18 +50,20 @@ namespace AltLibrary.Common {
 			_descriptionText = new(nameof(_descriptionText), BindingFlags.NonPublic);
 			_textSize = new(nameof(_textSize), BindingFlags.NonPublic);
 			_textScale = new(nameof(_textScale), BindingFlags.NonPublic);
-			randomBiomes = [..Enum.GetValues<BiomeType>().Where(v => v != BiomeType.None).Select(type => new RandomOptionBiome($"Random{type}", type))];
 			CLIIntegration.Init();
+		}
+		internal static void Setup() {
+			randomBiomes = [..BiomeSlotLoader.GetBiomeSlots().Where(s => s is not FallbackBiomeSlot).Select(type => new RandomOptionBiome($"Random{type}", type))];
 		}
 		public static void InitializeBiomeSelections() {
 			selectedBiomes = [.. randomBiomes];
 
 			selectableBiomes = [
-				..((IEnumerable<AltBiome>)AltLibrary.AllBiomes)
+				..AltLibrary.Biomes
 				.Where(biome => biome.Selectable)
-				.GroupBy(biome => biome.BiomeType)
+				.GroupBy(biome => biome.BiomeSlot)
 				.OrderBy(group => group.Key)
-				.Select<IGrouping<BiomeType, AltBiome>, (BiomeType, AltBiome[])>(group => (group.Key, [..group]))
+				.Select<IGrouping<BiomeSlot, AltBiome>, (BiomeSlot, AltBiome[])>(group => (group.Key, [..group]))
 			];
 			selectableOres = new (OreSlot slot, AltOre[] ores)[OreSlotLoader.OreSlotCount];
 			for (int i = 0; i < OreSlotLoader.OreSlotCount; i++) {
@@ -73,15 +75,20 @@ namespace AltLibrary.Common {
 			for (int i = 0; i < selectedBiomes.Length; i++) {
 				if (selectedBiomes[i] is RandomOptionBiome) selectedBiomes[i] = Main.rand.Next(selectableBiomes[i].biomes);
 			}
-			WorldBiomeManager.WorldEvil = selectedBiomes[(int)BiomeType.Evil];
+			//WorldBiomeManager.WorldEvil = selectedBiomes[BiomeSlotLoader.BiomeSlotType<EvilBiomeSlot>()];
+
+			WorldBiomeManager.biomes = WorldBiomeManager.UnsetBiomes;
+			foreach (AltBiome biome in selectedBiomes) {
+				WorldBiomeManager.GetAltBiome(biome.BiomeSlot) = biome;
+			}
 			bool isCrimson = WorldBiomeManager.WorldEvil is CrimsonAltBiome;
 			WorldGen.WorldGenParam_Evil = isCrimson.ToInt();
 			WorldGen.crimson = isCrimson;
 
-			WorldBiomeManager.WorldHallow = selectedBiomes[(int)BiomeType.Hallow];
+			//WorldBiomeManager.WorldHallow = selectedBiomes[BiomeSlotLoader.BiomeSlotType<HallowBiomeSlot>()];
 			//TODO: fix name-based system
-			WorldBiomeManager.WorldHell = selectedBiomes[(int)BiomeType.Hell];
-			WorldBiomeManager.WorldJungle = selectedBiomes[(int)BiomeType.Jungle];
+			//WorldBiomeManager.WorldHell = selectedBiomes[BiomeSlotLoader.BiomeSlotType<HellBiomeSlot>()];
+			//WorldBiomeManager.WorldJungle = selectedBiomes[BiomeSlotLoader.BiomeSlotType<JungleBiomeSlot>()];
 			//WorldBiomeManager.WorldHellBiome = selectedBiomes[(int)BiomeType.Hell];
 			//WorldBiomeManager.WorldJungleBiome = selectedBiomes[(int)BiomeType.Jungle];
 			foreach (AltBiome o in extraBiomes) o.OnCreating();
@@ -127,7 +134,7 @@ namespace AltLibrary.Common {
 			bool addedButtons = false;
 			for (int j = 0; j < selectableBiomes.Length; j++) {
 				int buttonCount = selectableBiomes[j].biomes.Length;
-				if (buttonCount <= (selectableBiomes[j].type == BiomeType.None ? 0 : 1)) continue;
+				if (buttonCount <= (selectableBiomes[j].type is FallbackBiomeSlot ? 0 : 1)) continue;
 				if (addedButtons) {
 					LengthenPanel(48, ref accumualtedHeight);
 					UIHorizontalSeparator element = new() {
@@ -171,14 +178,14 @@ namespace AltLibrary.Common {
 					}
 					groupOptionButton.Top.Set(accumualtedHeight, 0f);
 					//groupOptionButton.OnLeftMouseDown += clickEvent;
-					if (biome.BiomeType == BiomeType.None) {
+					if (biome.BiomeSlot is FallbackBiomeSlot) {
 						groupOptionButton.OnLeftMouseDown += (_, _) => {
 							if (!extraBiomes.Add(biome)) extraBiomes.Remove(biome);
 							RefreshSelectionVisuals();
 						};
 					} else {
 						groupOptionButton.OnLeftMouseDown += (_, _) => {
-							selectedBiomes[(int)biome.BiomeType] = biome;
+							selectedBiomes[biome.BiomeSlot.Type] = biome;
 							RefreshSelectionVisuals();
 						};
 					}
@@ -197,7 +204,7 @@ namespace AltLibrary.Common {
 					}
 					biomeButtons[j].Add(groupOptionButton);
 				}
-				if (selectableBiomes[j].type == BiomeType.None) {
+				if (selectableBiomes[j].type is FallbackBiomeSlot) {
 					remainingButtonCount = buttonCount;
 					buttonCountPerRow = Math.Min(remainingButtonCount, maxButtonCountPerRow);
 				} else {
@@ -228,7 +235,7 @@ namespace AltLibrary.Common {
 					button.SetCurrentOption(selectedBiomes[i]);
 				}
 			}
-			foreach (GroupOptionButton<AltBiome> button in biomeButtons[(int)BiomeType.None]) {
+			foreach (GroupOptionButton<AltBiome> button in biomeButtons[BiomeSlotLoader.BiomeSlotType<FallbackBiomeSlot>()]) {
 				button.SetCurrentOption(extraBiomes.Contains(button.OptionValue) ? button.OptionValue : null);
 			}
 		}

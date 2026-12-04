@@ -24,7 +24,7 @@ namespace AltLibrary.Common.Systems {
 		}
 		public override void AddRecipes() {
 			List<int> craftingStations = [];
-			foreach (AltBiome biome in AltLibrary.GetAltBiomes(BiomeType.Evil)) {
+			foreach (AltBiome biome in BiomeSlotLoader.GetBiomes<EvilBiomeSlot>()) {
 				if (biome.FleshCraftingStationItem is int craftingStation) craftingStations.Add(craftingStation);
 			}
 			for (int i = 0; i < craftingStations.Count; i++) {

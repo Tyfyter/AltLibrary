@@ -11,10 +11,10 @@ using static Terraria.ModLoader.ModContent;
 namespace AltLibrary.Common {
 	internal class BossBags : GlobalItem {
 		public override void ModifyItemLoot(Item item, ItemLoot itemLoot) {
-			IReadOnlyList<AltBiome> HallowList = AltLibrary.GetAltBiomes(BiomeType.Hallow);
-			IReadOnlyList<AltBiome> HellList = AltLibrary.GetAltBiomes(BiomeType.Hell);
-			IReadOnlyList<AltBiome> JungleList = AltLibrary.GetAltBiomes(BiomeType.Jungle);
-			IReadOnlyList<AltBiome> EvilList = AltLibrary.GetAltBiomes(BiomeType.Evil);
+			IReadOnlyList<AltBiome> HallowList = BiomeSlotLoader.GetBiomes<HallowBiomeSlot>();
+			IReadOnlyList<AltBiome> HellList = BiomeSlotLoader.GetBiomes<HellBiomeSlot>();
+			IReadOnlyList<AltBiome> JungleList = BiomeSlotLoader.GetBiomes<JungleBiomeSlot>();
+			IReadOnlyList<AltBiome> EvilList = BiomeSlotLoader.GetBiomes<EvilBiomeSlot>();
 
 			List<IItemDropRule> entries = itemLoot.Get(false);
 			switch (item.type) {
@@ -41,7 +41,7 @@ namespace AltLibrary.Common {
 				case ItemID.WallOfFleshBossBag: {
 					itemLoot.ReplaceDrops((CommonDrop commonRule) => {
 						if (commonRule.itemId != ItemID.Pwnhammer) return commonRule;
-						DropByAltBiome rules = new(BiomeType.Hallow,
+						DropByAltBiome rules = new(ModContent.GetInstance<HallowBiomeSlot>(),
 							biome => biome.HammerType,
 							type => ItemDropRule.Common(type, 1, commonRule.amountDroppedMinimum, commonRule.amountDroppedMaximum),
 							ItemID.Pwnhammer
@@ -56,7 +56,7 @@ namespace AltLibrary.Common {
 				case ItemID.TwinsBossBag: {
 					itemLoot.ReplaceDrops((CommonDrop commonRule) => {
 						if (commonRule.itemId != ItemID.HallowedBar) return commonRule;
-						DropByAltBiome rules = new(BiomeType.Hallow,
+						DropByAltBiome rules = new(ModContent.GetInstance<HallowBiomeSlot>(),
 							biome => biome.MechDropItemType,
 							type => ItemDropRule.Common(type, 1, commonRule.amountDroppedMinimum, commonRule.amountDroppedMaximum),
 							ItemID.HallowedBar

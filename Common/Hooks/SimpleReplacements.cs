@@ -23,7 +23,7 @@ namespace AltLibrary.Common.Hooks {
 		//TODO: make alt jungle so I can test this
 		private static bool GoodDetourChloro(Terraria.On_WorldGen.orig_nearbyChlorophyte orig, int i, int j) {
 			bool ch = orig(i, j);
-			foreach (AltBiome b in AltLibrary.Biomes.Where(g => g.BiomeType == BiomeType.Jungle)) {
+			foreach (AltBiome b in AltLibrary.Biomes.Where(g => g.BiomeSlot is JungleBiomeSlot)) {
 				float num = 0f;
 				int num2 = 5;
 				if (i <= num2 + 5 || i >= Main.maxTilesX - num2 - 5) {

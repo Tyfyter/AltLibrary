@@ -1,4 +1,6 @@
-﻿using AltLibrary.Common.Hooks;
+﻿using AltLibrary.Common.AltOres;
+using AltLibrary.Common.Equivalency;
+using AltLibrary.Common.Hooks;
 using AltLibrary.Core;
 using AltLibrary.Core.Generation;
 using AltLibrary.Core.Reflection;
@@ -20,13 +22,20 @@ using Terraria.WorldBuilding;
 using static AltLibrary.Core.Grasses;
 
 namespace AltLibrary.Common.AltBiomes {
-	public abstract class AltBiome : ModType, ILocalizedModType {
+	public abstract class AltBiome : ModType, ILocalizedModType, IEquivalentKey {
 		internal string FullNameOverride = null;
 		public new string FullName => FullNameOverride ?? base.FullName;
 		/// <summary>
 		/// Tells the Library what biome this is an alternative to
 		/// </summary>
-		public BiomeType BiomeType { get; set; }
+		public virtual BiomeSlot BiomeSlot => _biomeSlot;
+		BiomeSlot _biomeSlot = ModContent.GetInstance<EvilBiomeSlot>();
+		IEquivalentKeySlot IEquivalentKey.Slot => BiomeSlot;
+		[Obsolete("Use BiomeSlot instead")]
+		public BiomeType BiomeType {
+			get => BiomeSlot.BiomeType;
+			set => _biomeSlot = BiomeSlotLoader.GetLegacySlot(value);
+		}
 #pragma warning disable CS0618 // Type or member is obsolete
 		public virtual int ConversionType => BiomeConversionType;
 #pragma warning restore CS0618 // Type or member is obsolete
@@ -36,7 +45,7 @@ namespace AltLibrary.Common.AltBiomes {
 		/// Override this to return true and <see cref="ConversionType"/> to return your conversion ID if you want to define your biome's conversion ID manually
 		/// </summary>
 		protected virtual bool ManuallyDefinedConversionType => false;
-		public virtual bool NPCsHate => BiomeType == BiomeType.Evil;
+		public virtual bool NPCsHate => BiomeSlot.NPCsHate;
 		public int Type { get; private protected set; }
 		public virtual string LocalizationCategory => "AltBiomes";
 
@@ -65,7 +74,7 @@ namespace AltLibrary.Common.AltBiomes {
 		/// Used in NPC dialog
 		/// </summary>
 		public virtual LocalizedText WorldEvilStone => _worldEvilStone;
-		LocalizedText _worldEvilStone = Language.GetText("misingno");
+		LocalizedText _worldEvilStone = Language.GetText("missingno");
 
 		/// <summary>
 		/// Set this to something if for some reason you need RNG generation types or something
@@ -78,7 +87,7 @@ namespace AltLibrary.Common.AltBiomes {
 		public EvilBiomeGenerationPass EvilBiomeGenerationPass = null;
 
 		/// <summary>
-		/// For all biome types, only used used by AltLibrary if NPCsHate returns true, but should be overridden if a biome is associated with this biome
+		/// For all biome types, should be overridden if a biome is associated with this biome
 		/// </summary>
 		public virtual IShoppingBiome Biome => null;
 
@@ -106,7 +115,7 @@ namespace AltLibrary.Common.AltBiomes {
 		public int? BiomeChestTileStyle = 0;
 		#endregion
 
-		#region Blocks and Convertables
+		#region Blocks and Convertibles
 		/// <summary>
 		/// For Jungle and Evil alts. The TileID of the biome's associated ore.
 		/// For Jungle alts, this block will begin to appear during hardmode and slow down the spread of nearby evil biome blocks. 
@@ -147,7 +156,7 @@ namespace AltLibrary.Common.AltBiomes {
 		/// </summary>
 		public int? BiomeMudWall = null;
 		/// <summary>
-		/// For Jungle alts. The shortgrass that grows on the grass tile.
+		/// For Jungle alts. The short grass that grows on the grass tile.
 		/// </summary>
 		public int? BiomeJunglePlants = null;
 		/// <summary>
@@ -249,7 +258,7 @@ namespace AltLibrary.Common.AltBiomes {
 		/// <summary>
 		/// The path to the texture that will serve as one of the layers of the tree on the world selection screen.
 		/// </summary>
-		public virtual string WorldIcon => BiomeType > BiomeType.Hallow ? null : "AltLibrary/Assets/WorldIcons/NullBiome/NullBiome";
+		public virtual string WorldIcon => BiomeSlot is not EvilBiomeSlot and not HallowBiomeSlot ? null : "AltLibrary/Assets/WorldIcons/NullBiome/NullBiome";
 		/// <summary>
 		/// For Evil biomes. The texture that appears around the loading bar on world creation.
 		/// </summary>
@@ -365,11 +374,15 @@ namespace AltLibrary.Common.AltBiomes {
 		public virtual Asset<Texture2D>[] AltUnderworldBackgrounds => new Asset<Texture2D>[14];
 		public virtual AltMaterialContext MaterialContext => null;
 		public sealed override void SetupContent() {
-			if (NPCsHate && Biome is not null) ShopHelper_EvilBiomes.DangerousBiomes.Add(Biome);
 			SetStaticDefaults();
-			if (AltLibrary.BiomesByType.IndexInRange((int)BiomeType)) (AltLibrary.BiomesByType[(int)BiomeType] ??= []).Add(this);
+			if (NPCsHate && Biome is not null) ShopHelper_EvilBiomes.DangerousBiomes.Add(Biome);
+			if (BiomeSlot is EvilBiomeSlot or HallowBiomeSlot) _ = DryadTextDescriptor.Value;
+			if (BiomeSlot is HellBiomeSlot && AltUnderworldBackgrounds != null && AltUnderworldBackgrounds.Length != TextureAssets.Underworld.Length) {
+				throw new IndexOutOfRangeException(nameof(AltUnderworldBackgrounds) + " length isn't same as Underworld's! (" + TextureAssets.Underworld.Length + ")");
+			}
+			if (BiomeSlotLoader.BiomesByType.IndexInRange(BiomeSlot.Type)) (BiomeSlotLoader.BiomesByType[BiomeSlot.Type] ??= []).Add(this);
 			if (BossBulb != null) AltLibrary.planteraBulbs.Add((int)BossBulb);
-			if (BiomeType == BiomeType.Jungle) {
+			if (BiomeSlot is JungleBiomeSlot) {
 				if (BiomeGrass != null) {
 					AltLibrary.jungleGrass.Add((int)BiomeGrass);
 				} else {
@@ -381,7 +394,7 @@ namespace AltLibrary.Common.AltBiomes {
 			}
 			if (this is VanillaBiome) return;
 			if (!createdGrassType) {
-				GrassGrowthSettings settings = new(BiomeType is BiomeType.Evil or BiomeType.Hallow, BiomeType is BiomeType.Evil or BiomeType.Hallow);
+				GrassGrowthSettings settings = new(BiomeSlot is EvilBiomeSlot or HallowBiomeSlot, BiomeSlot is EvilBiomeSlot or HallowBiomeSlot);
 				switch ((BiomeGrass.HasValue, BiomeJungleGrass.HasValue)) {
 					case (true, true):
 					CreateGrassType(settings, (TileID.Dirt, BiomeGrass.Value), (TileID.Mud, BiomeJungleGrass.Value));
@@ -422,21 +435,18 @@ namespace AltLibrary.Common.AltBiomes {
 			return true;
 		}
 		protected sealed override void Register() {
+			this.ThrowIfUnsynced("biome");
 			ModTypeLookup<AltBiome>.Register(this);
 			if (ModContent.RequestIfExists(OuterTexture, out Asset<Texture2D> asset)) OuterTextureAsset = asset;
 			if (ModContent.RequestIfExists(LowerTexture, out asset)) LowerTextureAsset = asset;
 			_ = DisplayName.Value;
 			_ = Description.Value;
 			_ = GenPassName.Value;
-			if (BiomeType is BiomeType.Evil or BiomeType.Hallow) _ = DryadTextDescriptor.Value;
 			if (this is VanillaBiome) {
 				AltLibrary.VanillaBiomes.Add(this);
 			}
 			Type = AltLibrary.Biomes.Count;
 			AltLibrary.Biomes.Add(this);
-			if (BiomeType == BiomeType.Hell && AltUnderworldBackgrounds != null && AltUnderworldBackgrounds.Length != TextureAssets.Underworld.Length) {
-				throw new IndexOutOfRangeException(nameof(AltUnderworldBackgrounds) + " length isn't same as Underworld's! (" + TextureAssets.Underworld.Length + ")");
-			}
 			if (this is not VanillaBiome && !ManuallyDefinedConversionType) {
 #pragma warning disable CS0618 // Type or member is obsolete
 				BiomeConversionType = BiomeConversionLoader.Register(new AltBiomeConversion(this));
@@ -597,12 +607,12 @@ namespace AltLibrary.Common.AltBiomes {
 				switch (parentBlock) {
 					case TileID.Grass:
 					BiomeGrass = block;
-					if (BiomeType == BiomeType.Evil) CreateConversion(TileID.GolfGrass);
+					if (BiomeSlot is EvilBiomeSlot) CreateConversion(TileID.GolfGrass);
 					break;
 
 					case TileID.JungleGrass:
 					BiomeJungleGrass = block;
-					if (BiomeType == BiomeType.Evil) CreateConversion(TileID.MushroomGrass);
+					if (BiomeSlot is EvilBiomeSlot) CreateConversion(TileID.MushroomGrass);
 					break;
 
 					case TileID.GolfGrass:

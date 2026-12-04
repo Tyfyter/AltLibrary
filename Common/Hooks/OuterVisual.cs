@@ -44,7 +44,7 @@ namespace AltLibrary.Common.Hooks {
 			if (lowerTexture.IsLoaded) {
 				AltBiome biome;
 				if (WorldGen.drunkWorldGen) {
-					biomes ??= [..((IEnumerable<AltBiome>)AltLibrary.AllBiomes).Where(biome => biome.BiomeType == BiomeType.Evil)];
+					biomes ??= [..BiomeSlotLoader.GetBiomes<EvilBiomeSlot>()];
 					biome = Main.rand.Next(biomes);
 				} else {
 					biome = WorldBiomeManager.GetWorldEvil();

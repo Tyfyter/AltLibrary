@@ -11,6 +11,7 @@ using MonoMod.Utils;
 using PegasusLib;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Mail;
@@ -27,7 +28,6 @@ namespace AltLibrary {
 		internal static List<AltBiome> Biomes { get; private set; } = [];
 		internal static List<AltBiome> VanillaBiomes { get; private set; } = [];
 		public static MultiList<AltBiome> AllBiomes { get; private set; }
-		internal static List<AltBiome>[] BiomesByType { get; private set; } = new List<AltBiome>[(int)BiomeType.None];
 
 		internal static List<AltOre> Ores = [];
 
@@ -225,9 +225,9 @@ namespace AltLibrary {
 			ReflectionDictionary.Unload();
 		}
 
-
 		public static IReadOnlyList<AltBiome> GetAltBiomes() => Biomes;
-		public static IReadOnlyList<AltBiome> GetAltBiomes(BiomeType type) => BiomesByType.GetIfInRange((int)type) ?? [];
+		[Obsolete("Use BiomeSlotLoader.GetBiomes instead")]
+		public static IReadOnlyList<AltBiome> GetAltBiomes(BiomeType type) => BiomeSlotLoader.GetBiomes(BiomeSlotLoader.GetLegacySlot(type));
 		/// <returns>The biome with the provided type, or <see langword="null"/> if no such biome exists</returns>
 		public static AltBiome GetAltBiome(int type) => Biomes.GetIfInRange(type);
 		public static int AltBiomeType<T>() where T : AltBiome => ModContent.GetInstance<T>()?.Type ?? 0;
@@ -299,6 +299,12 @@ namespace AltLibrary {
 				return null;
 #endif
 			}
+		}
+	}
+	[StackTraceHidden]
+	internal static class ThrowHelpers {
+		public static void ThrowIfUnsynced(this ModType modType, string kind) {
+			if (modType.Mod.Side != ModSide.Both) throw new InvalidOperationException($"Cannot add {kind} in an unsynced mod");
 		}
 	}
 }

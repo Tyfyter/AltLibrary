@@ -13,14 +13,14 @@
         <member name="F:AltLibrary.Common.AltBiomeID.Search">
             <inheritdoc cref="T:ReLogic.Reflection.IdDictionary"/>
         </member>
-        <member name="P:AltLibrary.Common.AltBiomes.AltBiome.BiomeType">
+        <member name="P:AltLibrary.Common.AltBiomes.AltBiome.BiomeSlot">
             <summary>
             Tells the Library what biome this is an alternative to
             </summary>
         </member>
         <member name="P:AltLibrary.Common.AltBiomes.AltBiome.ManuallyDefinedConversionType">
             <summary>
-            Override this to return true and <see cref="!:BiomeConversion"/> to return your conversion ID if you want to define your biome's conversion ID manually, such as if you 
+            Override this to return true and <see cref="P:AltLibrary.Common.AltBiomes.AltBiome.ConversionType"/> to return your conversion ID if you want to define your biome's conversion ID manually
             </summary>
         </member>
         <member name="P:AltLibrary.Common.AltBiomes.AltBiome.DisplayName">
@@ -66,7 +66,7 @@
         </member>
         <member name="P:AltLibrary.Common.AltBiomes.AltBiome.Biome">
             <summary>
-            For all biome types, only used used by AltLibrary if NPCsHate returns true, but should be overridden if a biome is associated with this biome
+            For all biome types, should be overridden if a biome is associated with this biome
             </summary>
         </member>
         <member name="F:AltLibrary.Common.AltBiomes.AltBiome.ShadowKeyAlt">
@@ -142,7 +142,7 @@
         </member>
         <member name="F:AltLibrary.Common.AltBiomes.AltBiome.BiomeJunglePlants">
             <summary>
-            For Jungle alts. The shortgrass that grows on the grass tile.
+            For Jungle alts. The short grass that grows on the grass tile.
             </summary>
         </member>
         <member name="F:AltLibrary.Common.AltBiomes.AltBiome.BiomeJungleBushes">
@@ -570,6 +570,11 @@
             </summary>
             <param name="value"></param>
             <returns></returns>
+        </member>
+        <member name="P:AltLibrary.Common.AltBiomes.BiomeSlot.DisplayName">
+            <summary>
+            The name of this biome that will display on the biome selection screen.
+            </summary>
         </member>
         <member name="T:AltLibrary.Common.AltBiomes.FishingLootPool`1">
             <summary>

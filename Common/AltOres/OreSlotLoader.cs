@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AltLibrary.Common.Equivalency;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria;
@@ -52,7 +53,7 @@ namespace AltLibrary.Common.AltOres {
 			OreSlotLoader.SortOreSlots();
 		}
 	}
-	public abstract class OreSlot : ModType, ILocalizedModType, IComparable<OreSlot> {
+	public abstract class OreSlot : ModType, ILocalizedModType, IComparable<OreSlot>, IEquivalentKeySlot {
 		public virtual IEnumerable<OreSlot> SortAfter() => [];
 		public virtual IEnumerable<OreSlot> SortBefore() => [];
 		public int Type { get; internal set; }
@@ -68,6 +69,7 @@ namespace AltLibrary.Common.AltOres {
 		public virtual LocalizedText RecipeGroupDisplayName => this.GetLocalization("RecipeGroupDisplayName", PrettyPrintName);
 		public string LocalizationCategory => "AltOreSlot";
 		protected sealed override void Register() {
+			this.ThrowIfUnsynced("ore slot");
 			ModTypeLookup<OreSlot>.Register(this);
 			OreSlotLoader.oreSlots.Add(this);
 			_ = DisplayName;

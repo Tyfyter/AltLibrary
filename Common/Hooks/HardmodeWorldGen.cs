@@ -81,7 +81,7 @@ namespace AltLibrary.Common.Hooks {
 			c.Emit(OpCodes.Ldloc, 5);
 			c.EmitDelegate<Func<int, Tile, int>>((wallType, tile) => {
 				int owningBiome = TileSets.OwnedByBiomeID[tile.TileType];
-				if (owningBiome >= 0 && AltLibrary.Biomes[owningBiome] is AltBiome biome && biome.BiomeType <= BiomeType.Hallow && biome.HardmodeWalls.Count > 0) {
+				if (owningBiome >= 0 && AltLibrary.Biomes[owningBiome] is AltBiome biome && biome.BiomeSlot is EvilBiomeSlot or HallowBiomeSlot && biome.HardmodeWalls.Count > 0) {
 					wallType = WorldGen.genRand.Next(biome.HardmodeWalls);
 				}
 				return wallType;

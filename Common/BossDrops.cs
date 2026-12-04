@@ -13,10 +13,10 @@ using VanillaConditions = Terraria.GameContent.ItemDropRules.Conditions;
 namespace AltLibrary.Common {
 	internal class BossDrops : GlobalNPC {
 		public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot) {
-			IReadOnlyList<AltBiome> HallowList = AltLibrary.GetAltBiomes(BiomeType.Hallow);
-			IReadOnlyList<AltBiome> HellList = AltLibrary.GetAltBiomes(BiomeType.Hell);
-			IReadOnlyList<AltBiome> JungleList = AltLibrary.GetAltBiomes(BiomeType.Jungle);
-			IReadOnlyList<AltBiome> EvilList = AltLibrary.GetAltBiomes(BiomeType.Evil);
+			IReadOnlyList<AltBiome> HallowList = BiomeSlotLoader.GetBiomes<HallowBiomeSlot>();
+			IReadOnlyList<AltBiome> HellList = BiomeSlotLoader.GetBiomes<HellBiomeSlot>();
+			IReadOnlyList<AltBiome> JungleList = BiomeSlotLoader.GetBiomes<JungleBiomeSlot>();
+			IReadOnlyList<AltBiome> EvilList = BiomeSlotLoader.GetBiomes<EvilBiomeSlot>();
 
 			List<IItemDropRule> entries = npcLoot.Get(false);
 			switch (npc.type) {
@@ -45,7 +45,7 @@ namespace AltLibrary.Common {
 				case NPCID.WallofFlesh: {
 					npcLoot.ReplaceDrops((CommonDrop commonRule) => {
 						if (commonRule.itemId != ItemID.Pwnhammer) return commonRule;
-						DropByAltBiome rules = new(BiomeType.Hallow,
+						DropByAltBiome rules = new(ModContent.GetInstance<HallowBiomeSlot>(),
 							biome => biome.HammerType,
 							type => ItemDropRule.Common(type, 1, commonRule.amountDroppedMinimum, commonRule.amountDroppedMaximum),
 							ItemID.Pwnhammer
@@ -61,7 +61,7 @@ namespace AltLibrary.Common {
 				case NPCID.Retinazer: {
 					npcLoot.ReplaceDrops((CommonDrop commonRule) => {
 						if (commonRule.itemId != ItemID.HallowedBar) return commonRule;
-						DropByAltBiome rules = new(BiomeType.Hallow,
+						DropByAltBiome rules = new(ModContent.GetInstance<HallowBiomeSlot>(),
 							biome => biome.MechDropItemType,
 							type => ItemDropRule.Common(type, 1, commonRule.amountDroppedMinimum, commonRule.amountDroppedMaximum),
 							ItemID.HallowedBar
@@ -114,15 +114,19 @@ namespace AltLibrary.Common {
 		public List<IItemDropRuleChainAttempt> ChainedRules { get; private set; } = [];
 		public bool CanDrop(DropAttemptInfo info) => true;
 		protected abstract bool TrySelect(AltBiome biome, out T itemType);
-		public DropByAltBiome(BiomeType biomeType, Func<T, IItemDropRule> ruleCreator, T defaultItem, bool includeDrunk = true) {
+
+		[Obsolete]
+		public DropByAltBiome(BiomeType biomeType, Func<T, IItemDropRule> ruleCreator, T defaultItem, bool includeDrunk = true)
+			: this(BiomeSlotLoader.GetLegacySlot(biomeType), ruleCreator, defaultItem, includeDrunk) { }
+		public DropByAltBiome(BiomeSlot biomeType, Func<T, IItemDropRule> ruleCreator, T defaultItem, bool includeDrunk = true) {
 			IItemDropRuleCondition CreateBiomeCondition(AltBiome biome) => biomeType switch {
-				BiomeType.Evil => new EvilAltDropCondition(biome, includeDrunk),
-				BiomeType.Hallow => new HallowAltDropCondition(biome),
-				BiomeType.Hell => new HellAltDropCondition(biome),
-				BiomeType.Jungle => new JungleAltDropCondition(biome),
-				_ => new VanillaConditions.NeverTrue()
+				EvilBiomeSlot => new EvilAltDropCondition(biome, includeDrunk),
+				HallowBiomeSlot => new HallowAltDropCondition(biome),
+				HellBiomeSlot => new HellAltDropCondition(biome),
+				JungleBiomeSlot => new JungleAltDropCondition(biome),
+				_ => new NewAltDropCondition(biomeType, biome)
 			};
-			IReadOnlyList<AltBiome> biomes = AltLibrary.GetAltBiomes(biomeType);
+			IReadOnlyList<AltBiome> biomes = BiomeSlotLoader.GetBiomes(biomeType);
 			rules = [];
 			for (int i = 0; i < biomes.Count; i++) {
 				if (TrySelect(biomes[i], out T itemType)) {
@@ -181,7 +185,10 @@ namespace AltLibrary.Common {
 			readonly string IProvideItemConditionDescription.GetConditionDescription() => "";
 		}
 	}
-	public class DropByAltBiome(BiomeType biomeType, Func<AltBiome, int?> itemFinder, Func<int, IItemDropRule> ruleCreator, int defaultItem) : DropByAltBiome<int>(biomeType, ruleCreator, defaultItem) {
+	public class DropByAltBiome(BiomeSlot biomeType, Func<AltBiome, int?> itemFinder, Func<int, IItemDropRule> ruleCreator, int defaultItem) : DropByAltBiome<int>(biomeType, ruleCreator, defaultItem) {
+		[Obsolete]
+		public DropByAltBiome(BiomeType biomeType, Func<AltBiome, int?> itemFinder, Func<int, IItemDropRule> ruleCreator, int defaultItem)
+			: this(BiomeSlotLoader.GetLegacySlot(biomeType), itemFinder, ruleCreator, defaultItem) { }
 		protected override bool TrySelect(AltBiome biome, out int itemType) {
 			if (itemFinder(biome) is int type) {
 				itemType = type;

@@ -251,7 +251,7 @@ namespace AltLibrary.Common.Hooks {
 				TileID.Crimtane
 			};
 			foreach (AltBiome biome in AltLibrary.Biomes) {
-				if (biome.BiomeType == BiomeType.Evil && biome.BiomeOre.HasValue) list.Add(biome.BiomeOre.Value);
+				if (biome.BiomeSlot is EvilBiomeSlot && biome.BiomeOre.HasValue) list.Add(biome.BiomeOre.Value);
 			}
 			for (int i = 0; i < (int)(Main.maxTilesX * Main.maxTilesY * oreMult); i++) {
 				if (isDrunk) {

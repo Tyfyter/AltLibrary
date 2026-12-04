@@ -54,7 +54,7 @@ namespace AltLibrary.Core.Generation {
 			if (WorldGen.drunkWorldGen) {
 				EvilBiomes.Add(VanillaBiome.crimsonPass);
 				EvilBiomes.Add(VanillaBiome.corruptPass);
-				AltLibrary.Biomes.Where(x => x.BiomeType == BiomeType.Evil).ToList().ForEach(i => {
+				AltLibrary.Biomes.Where(x => x.BiomeSlot is EvilBiomeSlot).ToList().ForEach(i => {
 					if (i.GetEvilBiomeGenerationPass() is EvilBiomeGenerationPass genPass) EvilBiomes.Add(genPass);
 				});
 				//shuffle list

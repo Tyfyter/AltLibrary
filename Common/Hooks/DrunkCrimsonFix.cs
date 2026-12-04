@@ -30,9 +30,9 @@ namespace AltLibrary.Common.Hooks {
 				AltBiome currentEvil = WorldBiomeManager.GetDrunkEvil();
 				bool foundCurrent = false;
 				bool shouldContinue = true;
-				for (int i = 0; shouldContinue && i < AltLibrary.AllBiomes.Count; i++) {
-					AltBiome otherBiome = AltLibrary.AllBiomes[i];
-					if (otherBiome.BiomeType == BiomeType.Evil) {
+				for (int i = 0; shouldContinue && i < AltLibrary.Biomes.Count; i++) {
+					AltBiome otherBiome = AltLibrary.Biomes[i];
+					if (otherBiome.BiomeSlot is EvilBiomeSlot) {
 						if (foundCurrent) {
 							WorldBiomeManager.DrunkEvil = otherBiome;
 							shouldContinue = false;
@@ -41,9 +41,9 @@ namespace AltLibrary.Common.Hooks {
 						}
 					}
 				}
-				for (int i = 0; shouldContinue && i < AltLibrary.AllBiomes.Count; i++) {
-					AltBiome otherBiome = AltLibrary.AllBiomes[i];
-					if (otherBiome.BiomeType == BiomeType.Evil) {
+				for (int i = 0; shouldContinue && i < AltLibrary.Biomes.Count; i++) {
+					AltBiome otherBiome = AltLibrary.Biomes[i];
+					if (otherBiome.BiomeSlot is EvilBiomeSlot) {
 						WorldBiomeManager.DrunkEvil = otherBiome;
 						shouldContinue = false;
 					}

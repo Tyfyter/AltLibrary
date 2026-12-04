@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using AltLibrary.Common.Equivalency;
+using Microsoft.Xna.Framework;
 using System;
 using System.IO;
 using Terraria;
@@ -7,7 +8,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace AltLibrary.Common.AltOres {
-	public abstract class AltOre : ModTexturedType, ILocalizedModType {
+	public abstract class AltOre : ModTexturedType, ILocalizedModType, IEquivalentKey {
 		/// <summary>
 		/// The TileID of the ore that will generate in the world.
 		/// </summary>
@@ -32,6 +33,7 @@ namespace AltLibrary.Common.AltOres {
 		/// Tells the Library what ore this is an alternative to
 		/// </summary>
 		public abstract OreSlot OreSlot { get; }
+		IEquivalentKeySlot IEquivalentKey.Slot => OreSlot;
 
 		public int? Candle = null;
 		public int? Watch = null;
@@ -60,6 +62,7 @@ namespace AltLibrary.Common.AltOres {
 		/// </summary>
 		public virtual void OnInitialize() { }
 		protected sealed override void Register() {
+			this.ThrowIfUnsynced("ore");
 			ModTypeLookup<AltOre>.Register(this);
 
 			Type = AltLibrary.Ores.Count;

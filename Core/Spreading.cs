@@ -54,18 +54,18 @@ namespace AltLibrary.Core {
 			if (biome is null or VanillaBiome) {
 				return;
 			}
-			if (biome.BiomeType == BiomeType.Evil) {
+			if (biome.BiomeSlot is EvilBiomeSlot) {
 				if (type == biome.BiomeGrass) {
 					biomeToSpread = biome;
 				} else if (type == biome.BiomeJungleGrass) {
 					biomeToSpread = biome;
 				}
-			} else if (biome.BiomeType == BiomeType.Hallow) {
+			} else if (biome.BiomeSlot is HallowBiomeSlot) {
 				if (type == biome.BiomeGrass) {
 					biomeToSpread = biome;
 				}
 
-			} else if (biome.BiomeType == BiomeType.Jungle) {
+			} else if (biome.BiomeSlot is JungleBiomeSlot) {
 				if (type == biome.BiomeGrass || !biome.BiomeGrass.HasValue && type == biome.BiomeJungleGrass) {
 					isOreGrowingTile = true;
 					biomeToSpread = biome;

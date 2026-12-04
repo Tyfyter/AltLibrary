@@ -65,8 +65,8 @@ namespace AltLibrary {
 		public EvilBiomeCountRangeElement() {
 			Min = 0;
 			Max = -1;
-			foreach (AltBiome biome in AltLibrary.AllBiomes) {
-				if (biome.BiomeType == BiomeType.Evil) Max++;
+			foreach (AltBiome biome in AltLibrary.Biomes) {
+				if (biome.BiomeSlot is EvilBiomeSlot) Max++;
 			}
 			Increment = 1;
 		}

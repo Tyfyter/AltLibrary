@@ -437,6 +437,18 @@ Mods: {
 				GenPassName: Debug Jungle Alt Biome
 				DryadTextDescriptor: Debug Jungle Alt Biome
 			}
+
+			DebugDesertAltBiome: {
+				DisplayName: Debug Desert Alt Biome
+				Description: Debug Desert Alt Biome
+				GenPassName: Debug Desert Alt Biome
+			}
+
+			DebugIceAltBiome: {
+				DisplayName: Debug Ice Alt Biome
+				Description: Debug Ice Alt Biome
+				GenPassName: Debug Ice Alt Biome
+			}
 		}
 
 		AltOres: {
@@ -558,6 +570,18 @@ Mods: {
 				RecipeGroupDisplayName: Silver
 			}
 		}
+
+		AltBiomeSlot: {
+			EvilBiomeSlot.DisplayName: Evil
+			HallowBiomeSlot.DisplayName: Hallow
+			HellBiomeSlot.DisplayName: Underworld
+			JungleBiomeSlot.DisplayName: Jungle
+			DesertBiomeSlot.DisplayName: Desert
+			IceBiomeSlot.DisplayName: Ice
+			FallbackBiomeSlot.DisplayName: Fallback
+		}
+
+		Warnings.MissingDefaultBiomeChest: Biome slot "{0}" adds a biome chest, but doesn't provide a default value
 	}
 }
 

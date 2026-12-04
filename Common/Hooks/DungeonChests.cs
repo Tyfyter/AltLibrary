@@ -29,7 +29,7 @@ namespace AltLibrary.Common.Hooks {
 				chestData = (0, 0, 0);
 				return false;
 			}
-			if (ModContent.TryFind(WorldBiomeManager.WorldJungleName, out AltBiome altJungle) && GetBiomeChest(altJungle, out var chestData)) {
+			if (WorldBiomeManager.WorldJungle is AltBiome altJungle && GetBiomeChest(altJungle, out (int chestTileType, int contain, int style2) chestData)) {
 				biomeChests.Add(chestData);
 			} else {
 				biomeChests.Add((TileID.Containers, ItemID.PiranhaGun, 23));
@@ -47,9 +47,15 @@ namespace AltLibrary.Common.Hooks {
 			} else {
 				biomeChests.Add((TileID.Containers, ItemID.RainbowGun, 26));
 			}
-
-			biomeChests.Add((TileID.Containers, ItemID.StaffoftheFrostHydra, 27));
-			biomeChests.Add((TileID.Containers2, ItemID.StormTigerStaff, 13));
+			foreach (BiomeSlot slot in BiomeSlotLoader.GetBiomeSlots()) {
+				if (slot.AddBiomeChest) {
+					if (WorldBiomeManager.GetAltBiome(slot) is AltBiome altChest && GetBiomeChest(altChest, out chestData)) {
+						biomeChests.Add(chestData);
+					} else {
+						biomeChests.Add(slot.FallbackBiomeChest);
+					}
+				}
+			}
 
 			if (GetBiomeChest(WorldBiomeManager.GetWorldHell(true), out chestData)) {
 				biomeChests.Add(chestData);
@@ -64,7 +70,7 @@ namespace AltLibrary.Common.Hooks {
 				}
 				for (int i = 0; i < AltLibrary.Biomes.Count; i++) {
 					AltBiome currentDrunkBiome = AltLibrary.Biomes[i];
-					if (currentDrunkBiome.BiomeType == BiomeType.Evil && currentDrunkBiome.Type != (altEvil?.Type ?? -1) && GetBiomeChest(currentDrunkBiome, out chestData)) {
+					if (currentDrunkBiome.BiomeSlot is EvilBiomeSlot && currentDrunkBiome.Type != (altEvil?.Type ?? -1) && GetBiomeChest(currentDrunkBiome, out chestData)) {
 						biomeChests.Add(chestData);
 					}
 				}
@@ -85,6 +91,7 @@ namespace AltLibrary.Common.Hooks {
 					}
 					(int chestTileType, int contain, int style2) = biomeChests[i];
 					placed = WorldGen.AddBuriedChest(x, y, contain, notNearOtherChests: false, style2, trySlope: false, (ushort)chestTileType);
+					if (placed) ModContent.GetInstance<AltLibrary>().Logger.Info($"Placed chest {TileID.Search.GetName(chestTileType)}_{style2} containing {Lang.GetItemName(contain)} at {{{x}, {y}}}");
 				}
 			}
 		}

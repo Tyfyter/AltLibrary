@@ -27,14 +27,14 @@ namespace AltLibrary.Core {
 						AltBiome biome = AltLibrary.Biomes[i];
 						if (ignoreBiomes.Contains(biome)) continue;
 						IReadOnlyList<int> tileTypes = biome.SpreadingTiles;
-						switch (biome.BiomeType) {
-							case BiomeType.Evil:
+						switch (biome.BiomeSlot) {
+							case EvilBiomeSlot:
 							if (NPCTypeIgnoresAllEvil.Contains(npcTypeScoringRoom)) break;
 							for (int j = 0; j < tileTypes.Count; j++) {
 								moddedEvil += tileTypeCounts[tileTypes[j]];
 							}
 							break;
-							case BiomeType.Hallow:
+							case HallowBiomeSlot:
 							for (int j = 0; j < tileTypes.Count; j++) {
 								moddedGood += tileTypeCounts[tileTypes[j]];
 							}

@@ -64,7 +64,7 @@ namespace AltLibrary.Core {
 		}
 		static bool CheckTileEvil(bool evil, Tile tile) {
 			if (evil) return true;
-			return TileSets.OwnedByBiomeID[tile.TileType] >= 0 && (AltLibrary.GetAltBiome(TileSets.OwnedByBiomeID[tile.TileType])?.BiomeType.Equals(BiomeType.Evil) ?? false);
+			return TileSets.OwnedByBiomeID[tile.TileType] >= 0 && (AltLibrary.GetAltBiome(TileSets.OwnedByBiomeID[tile.TileType])?.BiomeSlot is EvilBiomeSlot);
 		}
 		/// <summary>
 		/// Makes throwing water converting effect.

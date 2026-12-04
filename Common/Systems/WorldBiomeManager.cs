@@ -1,13 +1,14 @@
 using AltLibrary.Common.AltBiomes;
 using AltLibrary.Common.AltOres;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Terraria;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
+using static Terraria.GameContent.Bestiary.IL_BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions;
 using static Terraria.ModLoader.ModContent;
-using System;
 
 namespace AltLibrary.Common.Systems {
 	public class WorldBiomeManager : ModSystem {
@@ -42,6 +43,8 @@ namespace AltLibrary.Common.Systems {
 			if (!includeVanilla && WorldJungle is VanillaBiome) return null;
 			return WorldJungle;
 		}
+
+		[Obsolete]
 		public static string WorldEvilName {
 			get => WorldEvil.FullName;
 			internal set {
@@ -59,12 +62,17 @@ namespace AltLibrary.Common.Systems {
 			get => WorldEvil;
 			set => WorldEvil = value;
 		}
-		public static AltBiome WorldEvil { get; set; }
+		public static AltBiome WorldEvil {
+			get => GetAltBiome<EvilBiomeSlot>();
+			set => GetAltBiome<EvilBiomeSlot>() = value;
+		}
 		[Obsolete("Use WorldHallow instead")]
 		public static AltBiome WorldHallowBiome {
 			get => WorldHallow;
 			set => WorldHallow = value;
 		}
+
+		[Obsolete]
 		public static string WorldHallowName {
 			get => WorldHallow.FullName;
 			internal set {
@@ -77,8 +85,16 @@ namespace AltLibrary.Common.Systems {
 				}
 			}
 		}
-		public static AltBiome WorldHallow { get; set; }
-		public static AltBiome WorldHell { get; set; }
+		public static AltBiome WorldHallow {
+			get => GetAltBiome<HallowBiomeSlot>();
+			set => GetAltBiome<HallowBiomeSlot>() = value;
+		}
+		public static AltBiome WorldHell {
+			get => GetAltBiome<HellBiomeSlot>();
+			set => GetAltBiome<HellBiomeSlot>() = value;
+		}
+
+		[Obsolete]
 		public static string WorldHellName {
 			get => WorldHell.FullName;
 			internal set {
@@ -91,7 +107,12 @@ namespace AltLibrary.Common.Systems {
 				}
 			}
 		}
-		public static AltBiome WorldJungle { get; set; }
+		public static AltBiome WorldJungle {
+			get => GetAltBiome<JungleBiomeSlot>();
+			set => GetAltBiome<JungleBiomeSlot>() = value;
+		}
+
+		[Obsolete]
 		public static string WorldJungleName {
 			get => WorldJungle.FullName;
 			internal set {
@@ -135,6 +156,12 @@ namespace AltLibrary.Common.Systems {
 				}
 			}
 		}
+		internal static AltBiome[] UnsetBiomes => new AltBiome[BiomeSlotLoader.BiomeSlotCount - 1];
+		internal static AltBiome[] biomes;
+		static List<(string slot, string Biome)> unloadedBiomes;
+		public static ref AltBiome GetAltBiome<TBiomeSlot>() where TBiomeSlot : BiomeSlot => ref GetAltBiome(GetInstance<TBiomeSlot>());
+		public static ref AltBiome GetAltBiome(BiomeSlot slot) => ref biomes[slot.Type];
+
 		internal static AltOre[] ores;
 		static List<(string slot, string ore)> unloadedOres;
 		public static ref AltOre GetAltOre<TOreSlot>() where TOreSlot : OreSlot => ref GetAltOre(GetInstance<TOreSlot>());
@@ -191,11 +218,20 @@ namespace AltLibrary.Common.Systems {
 		}
 
 		public override void SaveWorldData(TagCompound tag) {
+#pragma warning disable CS0612 // Type or member is obsolete
 			tag.Add("AltLibrary:WorldEvil", WorldEvilName);
 			tag.Add("AltLibrary:WorldHallow", WorldHallowName);
+#pragma warning restore CS0612 // Type or member is obsolete
 			tag.Add("AltLibrary:WorldHell", WorldHell?.FullName ?? "AltLibrary/UnderworldAltBiome");
 			tag.Add("AltLibrary:WorldJungle", WorldJungle?.FullName ?? "AltLibrary/JungleAltBiome");
 			tag.Add("AltLibrary:DrunkEvil", drunkEvilName);
+			tag.Add("Biomes", (biomes ?? []).Where(b => !b.BiomeSlot.OldBiomeType).Select(biome => new TagCompound {
+				["Slot"] = biome.BiomeSlot.FullName,
+				["Biome"] = biome.FullName
+			}).Concat((unloadedBiomes ?? []).Select(unloadedBiome => new TagCompound {
+				["Slot"] = unloadedBiome.slot,
+				["Biome"] = unloadedBiome.Biome
+			})).ToList());
 			tag.Add("AltLibrary:Ores", (ores ?? []).Select(ore => new TagCompound {
 				["Slot"] = ore.OreSlot.FullName,
 				["Ore"] = ore.FullName
@@ -206,18 +242,44 @@ namespace AltLibrary.Common.Systems {
 			tag.Add("AltLibrary:HardmodeOreIndex", hmOreIndex);
 		}
 		public override void SaveWorldHeader(TagCompound tag) {
+#pragma warning disable CS0612 // Type or member is obsolete
 			tag.Add("WorldEvil", WorldEvilName);
 			tag.Add("WorldHallow", WorldHallowName);
 			tag.Add("WorldHell", WorldHellName);
 			tag.Add("WorldJungle", WorldJungleName);
+#pragma warning restore CS0612 // Type or member is obsolete
 			tag.Add("DrunkEvil", drunkEvilName);
+			tag.Add("Biomes", (biomes ?? []).Where(b => !b.BiomeSlot.OldBiomeType).Select(biome => new TagCompound {
+				["Slot"] = biome.BiomeSlot.FullName,
+				["Biome"] = biome.FullName
+			}).Concat((unloadedBiomes ?? []).Select(unloadedBiome => new TagCompound {
+				["Slot"] = unloadedBiome.slot,
+				["Biome"] = unloadedBiome.Biome
+			})).ToList());
 		}
 		public override void LoadWorldData(TagCompound tag) {
+			biomes = UnsetBiomes;
+			unloadedBiomes = [];
+#pragma warning disable CS0612 // Type or member is obsolete
 			WorldEvilName = tag.GetString("AltLibrary:WorldEvil");
 			WorldHallowName = tag.GetString("AltLibrary:WorldHallow");
 			WorldHellName = tag.GetString("AltLibrary:WorldHell");
 			WorldJungleName = tag.GetString("AltLibrary:WorldJungle");
+#pragma warning restore CS0612 // Type or member is obsolete
 			drunkEvilName = tag.GetString("AltLibrary:DrunkEvil");
+			if (tag.TryGet("Biomes", out List<TagCompound> selectedBiome)) {
+				for (int i = 0; i < selectedBiome.Count; i++) {
+					if (!selectedBiome[i].TryGet("Slot", out string slot) || !selectedBiome[i].TryGet("Biome", out string biome)) continue;
+					if (TryFind(slot, out BiomeSlot biomeSlot)) {
+						if (biomeSlot.OldBiomeType) continue;
+						if (!TryFind(biome, out biomes[biomeSlot.Type])) {
+							biomes[biomeSlot.Type] = new UnloadedNewAltBiome(biomeSlot, biome);
+						}
+					} else {
+						unloadedBiomes.Add((slot, biome));
+					}
+				}
+			}
 			RewriterSystem.ValidateBiomeSelections();
 			ores = new AltOre[OreSlotLoader.OreSlotCount];
 			unloadedOres = [];
@@ -296,11 +358,10 @@ namespace AltLibrary.Common.Systems {
 		public override void PostUpdateTime() => UpdateSavedOreTiers();
 
 		public override void NetSend(BinaryWriter writer) {
-			writer.Write(WorldEvilName);
-			writer.Write(WorldHallowName);
-			writer.Write(WorldHellName);
-			writer.Write(WorldJungleName);
-			writer.Write(drunkEvilName);
+			writer.Write(drunkEvil.Type);
+			for (int i = 0; i < biomes.Length; i++) {
+				writer.Write(biomes[i].Type);
+			}
 			for (int i = 0; i < ores.Length; i++) {
 				writer.Write(ores[i].Type);
 			}
@@ -308,13 +369,11 @@ namespace AltLibrary.Common.Systems {
 		}
 
 		public override void NetReceive(BinaryReader reader) {
-			WorldEvilName = reader.ReadString();
-			WorldHallowName = reader.ReadString();
-			WorldHellName = reader.ReadString();
-			WorldJungleName = reader.ReadString();
-			string oldDrunkEvilName = drunkEvilName;
-			drunkEvilName = reader.ReadString();
-			if (drunkEvilName != oldDrunkEvilName) DrunkEvil = null;
+			biomes ??= UnsetBiomes;
+			for (int i = 0; i < ores.Length; i++) {
+				biomes[i] = AltLibrary.GetAltBiome(reader.ReadInt32());
+			}
+			drunkEvil = AltLibrary.GetAltBiome(reader.ReadInt32());
 			ores ??= new AltOre[OreSlotLoader.OreSlotCount];
 			for (int i = 0; i < ores.Length; i++) {
 				ores[i] = AltLibrary.Ores[reader.ReadInt32()];

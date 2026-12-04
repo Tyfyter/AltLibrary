@@ -111,7 +111,7 @@ namespace AltLibrary.Common.Systems {
 			WorldGen.SavedOreTiers.Adamantite = WorldBiomeManager.GetAltOre<AdamantiteOreSlot>().ore;
 
 			if (WorldGen.drunkWorldGen) {
-				List<AltBiome> biomes = AltLibrary.Biomes.Where(x => x.BiomeType == BiomeType.Evil && x.Selectable).Append(ModContent.GetInstance<CorruptionAltBiome>()).Append(ModContent.GetInstance<CrimsonAltBiome>()).ToList();
+				List<AltBiome> biomes = BiomeSlotLoader.GetBiomes<EvilBiomeSlot>().Where(x => x.Selectable).ToList();
 				int index = WorldGen.genRand.Next(biomes.Count);
 				AltBiome mainEvil = biomes[index];
 				biomes.RemoveAt(index);
