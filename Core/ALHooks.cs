@@ -7,6 +7,7 @@ using System.Reflection;
 using Terraria;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ModLoader;
+using static Terraria.GameContent.Bestiary.IL_BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions;
 
 namespace AltLibrary.Core;
 internal class ALHooks {
@@ -46,7 +47,7 @@ internal class ALHooks {
 		c.Prev.MatchBr(out ILLabel doneLabel);
 		c.GotoLabel(doneLabel, MoveType.AfterLabel);
 		c.MarkLabel(label);
-		c.EmitDelegate(() => WorldBiomeManager.GetWorldEvil(includeDrunk: true)?.WorldEvilStone.Value);
+		c.EmitDelegate(() => WorldBiomeManager.biomes is null ? "" : WorldBiomeManager.GetWorldEvil(includeDrunk: true)?.WorldEvilStone.Value);
 	}
 
 	public static void Unload() {

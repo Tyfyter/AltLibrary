@@ -1,10 +1,12 @@
 ﻿using AltLibrary.Common.AltBiomes;
 using AltLibrary.Common.AltOres;
+using AltLibrary.Common.Equivalency;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Terraria;
+using Terraria.Graphics.Light;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -400,6 +402,11 @@ public class RecipeGroups : ModSystem {
 		MythrilBars = ModContent.GetInstance<MythrilOreSlot>().Bars;
 		AdamantiteBars = ModContent.GetInstance<AdamantiteOreSlot>().Bars;
 
+		AddEquivalents(ModContent.GetInstance<CorruptionAltBiome>());
+		AddEquivalents(ModContent.GetInstance<HallowAltBiome>());
+		AddEquivalents(ModContent.GetInstance<UnderworldAltBiome>());
+		AddEquivalents(ModContent.GetInstance<JungleAltBiome>());
+
 		/*
 		CopperBars = new RecipeGroup(
 			() => $"{Language.GetTextValue("LegacyMisc.37")} {Language.GetTextValue("Mods.AltLibrary.RecipeGroups.CopperBars")}",
@@ -478,6 +485,41 @@ public class RecipeGroups : ModSystem {
 			OreSlotLoader.GetOres<GoldOreSlot>().Select(o => o.Watch ?? -1).Where(x => x != -1).ToArray()
 		);
 		RecipeGroup.RegisterGroup("GoldWatches", GoldWatches);
+	}
+	static void AddEquivalents(AltBiome baseBiome) {
+		AltMaterialContext corruptionContext = baseBiome.MaterialContext;
+		if (corruptionContext is null) return;
+		foreach (AltBiome biome in BiomeSlotLoader.GetBiomes(baseBiome.BiomeSlot)) {
+			AltMaterialContext currentContext = biome.MaterialContext;
+			if (currentContext is null) continue;
+			AddEvilEquivalent(c => c.EvilOre);
+			AddEvilEquivalent(c => c.EvilBar);
+			AddEvilEquivalent(c => c.LightBar);
+			AddEvilEquivalent(c => c.UnderworldBar);
+			AddEvilEquivalent(c => c.TropicalBar);
+			AddEvilEquivalent(c => c.MushroomBar);
+			AddEvilEquivalent(c => c.EvilSword);
+			AddEvilEquivalent(c => c.LightSword);
+			AddEvilEquivalent(c => c.UnderworldSword);
+			AddEvilEquivalent(c => c.TropicalSword);
+			AddEvilEquivalent(c => c.CombinationSword);
+			AddEvilEquivalent(c => c.TrueCombinationSword);
+			AddEvilEquivalent(c => c.TrueLightSword);
+			AddEvilEquivalent(c => c.VileInnard);
+			AddEvilEquivalent(c => c.LightResidue);
+			AddEvilEquivalent(c => c.LightInnard);
+			AddEvilEquivalent(c => c.LightComponent);
+			AddEvilEquivalent(c => c.VileComponent);
+			AddEvilEquivalent(c => c.EvilBossDrop);
+			AddEvilEquivalent(c => c.TropicalComponent);
+			AddEvilEquivalent(c => c.EvilHerb);
+			AddEvilEquivalent(c => c.UnderworldHerb);
+			AddEvilEquivalent(c => c.TropicalHerb);
+			AddEvilEquivalent(c => c.UnderworldForge);
+			void AddEvilEquivalent(Func<AltMaterialContext, int?> getter) {
+				if (getter(corruptionContext) is int baseItem && getter(currentContext) is int altItem) ItemEquivalent.AddEquivalent(baseItem, biome, altItem);
+			}
+		}
 	}
 }
 file static class Extensions {

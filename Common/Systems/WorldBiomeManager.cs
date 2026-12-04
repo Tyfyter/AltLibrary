@@ -371,14 +371,21 @@ namespace AltLibrary.Common.Systems {
 		public override void NetReceive(BinaryReader reader) {
 			biomes ??= UnsetBiomes;
 			for (int i = 0; i < ores.Length; i++) {
-				biomes[i] = AltLibrary.GetAltBiome(reader.ReadInt32());
+				biomes[i] = ReadBiome(i);
 			}
-			drunkEvil = AltLibrary.GetAltBiome(reader.ReadInt32());
+			drunkEvil = ReadBiome(BiomeSlotLoader.BiomeSlotType<EvilBiomeSlot>());
 			ores ??= new AltOre[OreSlotLoader.OreSlotCount];
 			for (int i = 0; i < ores.Length; i++) {
 				ores[i] = AltLibrary.Ores[reader.ReadInt32()];
 			}
 			hmOreIndex = reader.ReadInt32();
+			AltBiome ReadBiome(int slot) {
+				int type = reader.ReadInt32();
+#pragma warning disable CS0618 // Type or member is obsolete
+				if (type == -1) return new UnloadedNewAltBiome(BiomeSlotLoader.biomeSlots[slot], "UnloadedBiome");
+#pragma warning restore CS0618 // Type or member is obsolete
+				return AltLibrary.GetAltBiome(type);
+			}
 		}
 	}
 }

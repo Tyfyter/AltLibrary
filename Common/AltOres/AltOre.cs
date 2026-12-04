@@ -70,6 +70,10 @@ namespace AltLibrary.Common.AltOres {
 		}
 
 		public sealed override void SetupContent() {
+			ItemEquivalent.AddEquivalent(OreSlot.FallbackOre.oreItem, this, oreItem);
+			ItemEquivalent.AddEquivalent(OreSlot.FallbackOre.bar, this, bar);
+			if (OreSlot.FallbackOre.Candle.HasValue && Candle.HasValue) ItemEquivalent.AddEquivalent(OreSlot.FallbackOre.Candle.Value, this, Candle.Value);
+			if (OreSlot.FallbackOre.Watch.HasValue && Watch.HasValue) ItemEquivalent.AddEquivalent(OreSlot.FallbackOre.Watch.Value, this, Watch.Value);
 			SetStaticDefaults();
 			try {
 				_ = DisplayName;

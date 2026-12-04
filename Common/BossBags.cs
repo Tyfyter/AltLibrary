@@ -1,5 +1,6 @@
 ﻿using AltLibrary.Common.AltBiomes;
 using AltLibrary.Common.Conditions;
+using AltLibrary.Common.Equivalency;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria;
@@ -67,6 +68,8 @@ namespace AltLibrary.Common {
 					break;
 				}
 			}
+
+			//ItemEquivalent.AddDebugDrops(item, itemLoot);
 		}
 	}
 }

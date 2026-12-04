@@ -1,8 +1,10 @@
-﻿using AltLibrary.Common.Equivalency;
+﻿using AltLibrary.Common.AltOres;
+using AltLibrary.Common.Equivalency;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -77,6 +79,7 @@ public abstract class BiomeSlot : ModType, ILocalizedModType, IComparable<BiomeS
 	public virtual IEnumerable<BiomeSlot> SortBefore() => [];
 	public int Type { get; internal set; }
 #pragma warning disable CS0618 // Type or member is obsolete
+	public abstract AltBiome DefaultBiome { get; }
 	internal virtual BiomeType BiomeType => BiomeType.New;
 	public virtual bool Selectable => true;
 	public virtual bool NPCsHate => false;
@@ -111,6 +114,7 @@ public abstract class BiomeSlot : ModType, ILocalizedModType, IComparable<BiomeS
 	public static bool operator >=(BiomeSlot left, BiomeSlot right) => left.CompareTo(right) >= 0;
 }
 public sealed class EvilBiomeSlot : BiomeSlot {
+	public override AltBiome DefaultBiome => WorldGen.crimson ? ModContent.GetInstance<CrimsonAltBiome>() : ModContent.GetInstance<CorruptionAltBiome>();
 	internal override BiomeType BiomeType => BiomeType.Evil;
 	public override bool NPCsHate => true;
 	public override int MimicSpawnKey => ItemID.NightKey;
@@ -119,6 +123,7 @@ public sealed class EvilBiomeSlot : BiomeSlot {
 	public override IEnumerable<BiomeSlot> SortAfter() => [];
 }
 public sealed class HallowBiomeSlot : BiomeSlot {
+	public override AltBiome DefaultBiome => ModContent.GetInstance<HallowAltBiome>();
 	internal override BiomeType BiomeType => BiomeType.Hallow;
 	public override int MimicSpawnKey => ItemID.LightKey;
 	public override float FishingPriority => 1;
@@ -128,6 +133,7 @@ public sealed class HallowBiomeSlot : BiomeSlot {
 	];
 }
 public sealed class HellBiomeSlot : BiomeSlot {
+	public override AltBiome DefaultBiome => ModContent.GetInstance<UnderworldAltBiome>();
 	internal override BiomeType BiomeType => BiomeType.Hell;
 	public override float FishingPriority => 2;
 	internal override bool OldBiomeType => true;
@@ -136,6 +142,7 @@ public sealed class HellBiomeSlot : BiomeSlot {
 	];
 }
 public sealed class JungleBiomeSlot : BiomeSlot {
+	public override AltBiome DefaultBiome => ModContent.GetInstance<JungleAltBiome>();
 	internal override BiomeType BiomeType => BiomeType.Jungle;
 	public override float FishingPriority => 3;
 	internal override bool OldBiomeType => true;
@@ -144,6 +151,7 @@ public sealed class JungleBiomeSlot : BiomeSlot {
 	];
 }
 public sealed class IceBiomeSlot : BiomeSlot {
+	public override AltBiome DefaultBiome => ModContent.GetInstance<SnowAltBiome>();
 	public override float FishingPriority => 2;
 	public override bool AddBiomeChest => true;
 	public override (int chestTileType, int contain, int style2) FallbackBiomeChest => (TileID.Containers, ItemID.StaffoftheFrostHydra, 27);
@@ -152,6 +160,7 @@ public sealed class IceBiomeSlot : BiomeSlot {
 	];
 }
 public sealed class DesertBiomeSlot : BiomeSlot {
+	public override AltBiome DefaultBiome => ModContent.GetInstance<DesertAltBiome>();
 	public override float FishingPriority => 1;
 	public override bool AddBiomeChest => true;
 	public override (int chestTileType, int contain, int style2) FallbackBiomeChest => (TileID.Containers2, ItemID.StormTigerStaff, 13);
@@ -160,6 +169,7 @@ public sealed class DesertBiomeSlot : BiomeSlot {
 	];
 }
 public sealed class FallbackBiomeSlot : BiomeSlot {
+	public override AltBiome DefaultBiome => null;
 	internal override BiomeType BiomeType => BiomeType.None;
 	public override float FishingPriority => -1;
 	public override IEnumerable<BiomeSlot> SortAfter() => ModContent.GetContent<BiomeSlot>();
