@@ -352,7 +352,7 @@ Mods: {
 
 			DesertBiome: {
 				DisplayName: Desert
-				Description: Desert
+				Description: The classic Desert is guaranteed to be present in your world.
 				GenPassName: Desert
 				DryadTextDescriptor: Desert
 			}
@@ -385,10 +385,10 @@ Mods: {
 			}
 
 			SnowBiome: {
-				DisplayName: Snow
-				Description: Snow
-				GenPassName: Snow
-				DryadTextDescriptor: Snow
+				DisplayName: Tundra
+				Description: The classic Tundra is guaranteed to be present in your world.
+				GenPassName: Tundra
+				DryadTextDescriptor: Tundra
 			}
 
 			UnderworldBiome: {
